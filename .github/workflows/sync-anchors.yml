@@ -1,0 +1,32 @@
+# Copy each new anchor from Keel's public API and commit it. The job pushes with the
+# workflow's own token, so the repository holds no other credential.
+name: Sync anchors
+on:
+  schedule:
+    # Keel anchors the previous UTC day at 00:20. The second run covers a late or missed first one.
+    - cron: '5 1 * * *'
+    - cron: '35 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync-anchors
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node bin/sync-anchors.mjs
+      - name: Commit new days
+        run: |
+          git add anchors
+          if git diff --cached --quiet; then
+            echo "nothing new"
+          else
+            git -c user.name="keel-ledger-bot" -c user.email="ledger-bot@keelgrc.com" commit -m "anchors: $(date -u +%F)"
+            git push
+          fi
