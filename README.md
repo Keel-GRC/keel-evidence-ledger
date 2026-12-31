@@ -52,7 +52,7 @@ It accepts the zip or its unzipped folder, and checks, in order:
    as not yet covered;
 4. the day's inclusion proof against the anchor root, and the anchor chain;
 5. the timestamp token's digest and time, and its signature;
-6. the anchor against this repository's file for the day, then against Keel's API.
+6. the anchor against the public log file the package names, or Keel's API when that file can't be read.
 
 Exit codes: 0 passed, 1 a check failed, 2 the package could not be read.
 
